@@ -28,7 +28,7 @@ jobs:
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: "21"
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
         with:
@@ -41,15 +41,35 @@ jobs:
         run: npx cap add android
       - name: Sync Android project
         run: npx cap sync android
-      - name: Build debug APK
+      - name: Configure installable release signing
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("android/app/build.gradle")
+          if not p.exists():
+              raise SystemExit("Expected Capacitor Android Gradle file was not generated")
+          text = p.read_text()
+          marker = "buildTypes {"
+          if marker not in text:
+              raise SystemExit("Could not find Android buildTypes block")
+          # The CI release is signed with the runner's debug certificate so it can
+          # be installed directly for testing without committing a private key.
+          release_marker = "release {"
+          if release_marker not in text:
+              raise SystemExit("Could not find Android release build type")
+          start = text.index(release_marker, text.index(marker)) + len(release_marker)
+          text = text[:start] + "\\n            signingConfig signingConfigs.debug" + text[start:]
+          p.write_text(text)
+          PY
+      - name: Build release APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
-      - name: Upload APK
+          ./gradlew assembleRelease
+      - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
-          name: JARVIS-Android-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: JARVIS-Android-Release
+          path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
