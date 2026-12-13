@@ -1,0 +1,14 @@
+{
+  "name": "J.A.R.V.I.S AI Agent",
+  "short_name": "JARVIS",
+  "description": "Your personal AI assistant",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090a0c",
+  "theme_color": "#090a0c",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "/jarvis.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
