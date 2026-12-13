@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="120" fill="#090a0c"/>
+  <circle cx="256" cy="256" r="190" fill="none" stroke="#dfe5ed" stroke-opacity=".22" stroke-width="3"/>
+  <circle cx="256" cy="256" r="165" fill="none" stroke="#e8edf4" stroke-opacity=".75" stroke-width="2"/>
+  <circle cx="256" cy="256" r="145" fill="#171b22" stroke="#ffffff" stroke-opacity=".22" stroke-width="2"/>
+  <text x="256" y="246" fill="#f5f7fa" font-family="Arial,sans-serif" font-size="39" text-anchor="middle" letter-spacing="2">J.A.R.V.I.S</text>
+  <text x="256" y="290" fill="#9ba5b3" font-family="Arial,sans-serif" font-size="14" text-anchor="middle" letter-spacing="5">PERSONAL AI</text>
+</svg>
