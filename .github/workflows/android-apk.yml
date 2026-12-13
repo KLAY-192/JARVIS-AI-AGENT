@@ -58,7 +58,7 @@ jobs:
           if release_marker not in text:
               raise SystemExit("Could not find Android release build type")
           start = text.index(release_marker, text.index(marker)) + len(release_marker)
-          text = text[:start] + "\\n            signingConfig signingConfigs.debug" + text[start:]
+          text = text[:start] + "\n            signingConfig signingConfigs.debug" + text[start:]
           p.write_text(text)
           PY
       - name: Build release APK
