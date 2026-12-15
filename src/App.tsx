@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, AudioLines, Mic, Plus, Sparkles, Volume2 } from "lucide-react";
+import { ArrowUp, AudioLines, Mic, Plus, Sparkles, Volume2, Check, X, ScanEye } from "lucide-react";
+import VisionControl from "./VisionControl";
 import { AnimatePresence, motion } from "framer-motion";
 
 type Message = { role: "assistant" | "user"; text: string };
@@ -13,6 +14,9 @@ export default function App() {
   const [voiceState, setVoiceState] = useState<VoiceState>("idle");
   const [voiceSupported] = useState(() => typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window));
   const recognition = useRef<any>(null);
+  const [visionEvents, setVisionEvents] = useState<string[]>([]);
+  const [pendingLaunch, setPendingLaunch] = useState<"notepad" | "calculator" | "explorer" | "settings" | null>(null);
+  const appLabels = { notepad: "المفكرة", calculator: "الحاسبة", explorer: "مستكشف الملفات", settings: "إعدادات Windows" };
 
   useEffect(() => () => recognition.current?.stop(), []);
 
@@ -26,6 +30,16 @@ export default function App() {
       role: "assistant",
       text: "وصلني أمرك. اربط مزوّد الذكاء الاصطناعي من إعدادات التشغيل لتفعيل الفهم والتنفيذ."
     }]), 250);
+  };
+
+  const handleVoiceText = (transcript: string) => {
+    setDraft(transcript);
+    const normalized = transcript.toLowerCase();
+    const target = /مفكرة|notepad/.test(normalized) ? "notepad" : /حاسبة|الحاسبة|calculator/.test(normalized) ? "calculator" : /الملفات|مستكشف الملفات|explorer/.test(normalized) ? "explorer" : /إعدادات ويندوز|إعدادات النظام|settings/.test(normalized) ? "settings" : null;
+    if (target) {
+      setPendingLaunch(target);
+      setMessages(current => [...current, { role: "assistant", text: `هل تريد فتح ${appLabels[target]}؟ أكّد العملية من الزر.` }]);
+    }
   };
 
   const toggleVoice = () => {
@@ -46,7 +60,7 @@ export default function App() {
     engine.onstart = () => setVoiceState("listening");
     engine.onend = () => setVoiceState("idle");
     engine.onerror = () => setVoiceState("idle");
-    engine.onresult = (event: any) => setDraft(event.results[0][0].transcript);
+    engine.onresult = (event: any) => handleVoiceText(event.results[0][0].transcript);
     engine.start();
   };
 
@@ -76,6 +90,8 @@ export default function App() {
         <div className="micro-caption">YOUR INTELLIGENT ASSISTANT</div>
       </div>
 
+      <VisionControl onEvent={text => { setVisionEvents(current => [...current.slice(-3), text]); setMessages(current => [...current, { role: "assistant", text }]); }} />
+
       <section className="chat-panel" aria-label="المحادثة">
         <div className="chat-heading"><span><Sparkles size={14} /> المحادثة</span><span className="secure-label">PRIVATE SESSION</span></div>
         <div className="messages">
@@ -92,6 +108,7 @@ export default function App() {
           <button className={`icon-button mic-button ${voiceState === "listening" ? "active" : ""}`} type="button" onClick={toggleVoice} aria-label="التحدث"><Mic size={18} /></button>
           <button className="send-button" type="submit" disabled={!draft.trim()} aria-label="إرسال"><ArrowUp size={18} /></button>
         </form>
+        {pendingLaunch && <div className="launch-confirm"><span>تأكيد فتح {appLabels[pendingLaunch]}؟</span><button type="button" onClick={async () => { const target = pendingLaunch; setPendingLaunch(null); const result = await window.jarvis?.openApp(target); setMessages(current => [...current, { role: "assistant", text: result?.message || "ميزة فتح البرامج متاحة في نسخة Windows فقط." }]); }}><Check size={14} /> تأكيد</button><button type="button" className="cancel-launch" onClick={() => setPendingLaunch(null)}><X size={14} /> إلغاء</button></div>}
         <div className="composer-foot"><span><Volume2 size={12} /> الصوت متاح حسب دعم المتصفح</span><span><AudioLines size={12} /> J.A.R.V.I.S AI</span></div>
       </section>
     </section>
