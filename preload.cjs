@@ -1,2 +1,6 @@
-// Deliberately expose no Node or operating-system APIs to the renderer.
-// Device-control capabilities will be added through narrow, permission-checked IPC handlers.
+const { contextBridge, ipcRenderer } = require("electron");
+
+contextBridge.exposeInMainWorld("jarvis", {
+  isDesktop: true,
+  openApp: (appName) => ipcRenderer.invoke("jarvis:open-app", appName)
+});
