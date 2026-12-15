@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, AudioLines, Mic, Plus, Sparkles, Volume2, Check, X, ScanEye } from "lucide-react";
+import { ArrowUp, AudioLines, Mic, Plus, Sparkles, Volume2, Check, X } from "lucide-react";
 import VisionControl from "./VisionControl";
 import { AnimatePresence, motion } from "framer-motion";
 
@@ -14,7 +14,6 @@ export default function App() {
   const [voiceState, setVoiceState] = useState<VoiceState>("idle");
   const [voiceSupported] = useState(() => typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window));
   const recognition = useRef<any>(null);
-  const [visionEvents, setVisionEvents] = useState<string[]>([]);
   const [pendingLaunch, setPendingLaunch] = useState<"notepad" | "calculator" | "explorer" | "settings" | null>(null);
   const appLabels = { notepad: "المفكرة", calculator: "الحاسبة", explorer: "مستكشف الملفات", settings: "إعدادات Windows" };
 
@@ -90,7 +89,7 @@ export default function App() {
         <div className="micro-caption">YOUR INTELLIGENT ASSISTANT</div>
       </div>
 
-      <VisionControl onEvent={text => { setVisionEvents(current => [...current.slice(-3), text]); setMessages(current => [...current, { role: "assistant", text }]); }} />
+      <VisionControl onEvent={text => setMessages(current => [...current, { role: "assistant", text }])} />
 
       <section className="chat-panel" aria-label="المحادثة">
         <div className="chat-heading"><span><Sparkles size={14} /> المحادثة</span><span className="secure-label">PRIVATE SESSION</span></div>
