@@ -17,7 +17,8 @@
     "framer-motion": "^12.23.12",
     "lucide-react": "^0.468.0",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "@mediapipe/tasks-vision": "^0.10.14"
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
