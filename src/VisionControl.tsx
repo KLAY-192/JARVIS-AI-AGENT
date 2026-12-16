@@ -85,7 +85,7 @@ export default function VisionControl({ onEvent }: Props) {
           const name = result.gestures?.[0]?.[0]?.categoryName || "";
           const indexTip = result.landmarks?.[0]?.[8];
           const nowForCursor = Date.now();
-          if (cursorEnabledRef.current && indexTip && window.jarvis?.moveCursor && nowForCursor - lastCursorAt.current > 85) {
+          if (cursorEnabledRef.current && name === "Pointing_Up" && indexTip && window.jarvis?.moveCursor && nowForCursor - lastCursorAt.current > 85) {
             lastCursorAt.current = nowForCursor;
             void window.jarvis.moveCursor(1 - indexTip.x, indexTip.y);
           }
