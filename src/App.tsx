@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 
 type Message = { role: "assistant" | "user"; text: string };
 type VoiceState = "idle" | "listening" | "thinking";
+type LaunchTarget = "notepad" | "calculator" | "explorer" | "settings" | "browser";
 
 export default function App() {
   const [draft, setDraft] = useState("");
@@ -14,8 +15,19 @@ export default function App() {
   const [voiceState, setVoiceState] = useState<VoiceState>("idle");
   const [voiceSupported] = useState(() => typeof window !== "undefined" && ("SpeechRecognition" in window || "webkitSpeechRecognition" in window));
   const recognition = useRef<any>(null);
-  const [pendingLaunch, setPendingLaunch] = useState<"notepad" | "calculator" | "explorer" | "settings" | null>(null);
-  const appLabels = { notepad: "المفكرة", calculator: "الحاسبة", explorer: "مستكشف الملفات", settings: "إعدادات Windows" };
+  const [pendingLaunch, setPendingLaunch] = useState<LaunchTarget | null>(null);
+  const appLabels: Record<LaunchTarget, string> = { notepad: "المفكرة", calculator: "الحاسبة", explorer: "مستكشف الملفات", settings: "إعدادات Windows", browser: "المتصفح" };
+  const findLaunchTarget = (text: string): LaunchTarget | null => {
+    const normalized = text.toLowerCase();
+    if (/افتح|شغل|قم بفتح|open/.test(normalized)) {
+      if (/مفكرة|notepad/.test(normalized)) return "notepad";
+      if (/حاسبة|الحاسبة|calculator/.test(normalized)) return "calculator";
+      if (/الملفات|مستكشف الملفات|explorer/.test(normalized)) return "explorer";
+      if (/إعدادات ويندوز|إعدادات النظام|settings/.test(normalized)) return "settings";
+      if (/المتصفح|كروم|chrome|browser|edge|قوقل|جوجل/.test(normalized)) return "browser";
+    }
+    return null;
+  };
 
   useEffect(() => () => recognition.current?.stop(), []);
 
@@ -24,17 +36,18 @@ export default function App() {
     if (!value) return;
     setMessages(current => [...current, { role: "user", text: value }]);
     setDraft("");
-    // The secure AI API connection is added in the next integration stage.
-    window.setTimeout(() => setMessages(current => [...current, {
-      role: "assistant",
-      text: "وصلني أمرك. اربط مزوّد الذكاء الاصطناعي من إعدادات التشغيل لتفعيل الفهم والتنفيذ."
-    }]), 250);
+    const target = findLaunchTarget(value);
+    if (target) {
+      setPendingLaunch(target);
+      setMessages(current => [...current, { role: "assistant", text: `هل تريد فتح ${appLabels[target]}؟ أكّد العملية من الزر.` }]);
+      return;
+    }
+    setMessages(current => [...current, { role: "assistant", text: "أستطيع حالياً تنفيذ أوامر Windows المحددة وفتح البرامج بعد تأكيدك. لم يتم ربط نموذج ذكاء اصطناعي بعد، لذلك لن أدّعي فهم أوامر غير مدعومة." }]);
   };
 
   const handleVoiceText = (transcript: string) => {
     setDraft(transcript);
-    const normalized = transcript.toLowerCase();
-    const target = /مفكرة|notepad/.test(normalized) ? "notepad" : /حاسبة|الحاسبة|calculator/.test(normalized) ? "calculator" : /الملفات|مستكشف الملفات|explorer/.test(normalized) ? "explorer" : /إعدادات ويندوز|إعدادات النظام|settings/.test(normalized) ? "settings" : null;
+    const target = findLaunchTarget(transcript);
     if (target) {
       setPendingLaunch(target);
       setMessages(current => [...current, { role: "assistant", text: `هل تريد فتح ${appLabels[target]}؟ أكّد العملية من الزر.` }]);
