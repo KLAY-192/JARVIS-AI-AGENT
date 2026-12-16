@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 
-type JarvisAppName = "notepad" | "calculator" | "explorer" | "settings";
+type JarvisAppName = "notepad" | "calculator" | "explorer" | "settings" | "browser";
 interface Window {
   jarvis?: {
     isDesktop?: boolean;
