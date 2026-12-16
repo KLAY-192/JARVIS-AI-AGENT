@@ -84,10 +84,11 @@ function createWindow() {
   });
 }
 
-session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => callback(permission === "media"));
-session.defaultSession.setPermissionCheckHandler((_webContents, permission) => permission === "media");
-
 app.whenReady().then(() => {
+  // Electron sessions are only available after the app is ready.
+  session.defaultSession.setPermissionRequestHandler((_webContents, permission, callback) => callback(permission === "media"));
+  session.defaultSession.setPermissionCheckHandler((_webContents, permission) => permission === "media");
+
   createWindow();
   app.on("activate", () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
