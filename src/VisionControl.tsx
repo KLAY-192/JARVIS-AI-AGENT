@@ -24,6 +24,9 @@ export default function VisionControl({ onEvent }: Props) {
   const lastVideoTime = useRef(-1);
   const lastGesture = useRef("");
   const lastGestureAt = useRef(0);
+  const cursorEnabledRef = useRef(false);
+  const lastCursorAt = useRef(0);
+  const [cursorEnabled, setCursorEnabled] = useState(false);
   const [active, setActive] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -41,6 +44,8 @@ export default function VisionControl({ onEvent }: Props) {
     detectorRef.current = null;
     if (videoRef.current) videoRef.current.srcObject = null;
     setActive(false);
+    cursorEnabledRef.current = false;
+    setCursorEnabled(false);
     setGesture("الكاميرا متوقفة");
     setObjects([]);
   };
@@ -78,6 +83,12 @@ export default function VisionControl({ onEvent }: Props) {
           lastVideoTime.current = video.currentTime;
           const result = gestureRef.current.recognizeForVideo(video, performance.now());
           const name = result.gestures?.[0]?.[0]?.categoryName || "";
+          const indexTip = result.landmarks?.[0]?.[8];
+          const nowForCursor = Date.now();
+          if (cursorEnabledRef.current && indexTip && window.jarvis?.moveCursor && nowForCursor - lastCursorAt.current > 85) {
+            lastCursorAt.current = nowForCursor;
+            void window.jarvis.moveCursor(1 - indexTip.x, indexTip.y);
+          }
           if (name) {
             setGesture(gestureNames[name] || name.replaceAll("_", " "));
             const now = Date.now();
@@ -156,7 +167,7 @@ export default function VisionControl({ onEvent }: Props) {
     <div className="vision-actions">
       {!active
         ? <button type="button" onClick={startCamera} disabled={loading}><Camera size={15} />{loading ? "جارٍ تجهيز الرؤية..." : "تشغيل الكاميرا"}</button>
-        : <><button type="button" onClick={scanObjects} disabled={scanning}><ScanEye size={15} />{scanning ? "أحلل الصورة..." : "حلّل المشهد"}</button><button type="button" className="vision-stop" onClick={stopCamera}><CameraOff size={15} />إيقاف</button></>}
+        : <><button type="button" onClick={scanObjects} disabled={scanning}><ScanEye size={15} />{scanning ? "أحلل الصورة..." : "حلّل المشهد"}</button>{window.jarvis?.isDesktop && <button type="button" className={cursorEnabled ? "cursor-active" : "vision-stop"} onClick={() => { const next = !cursorEnabled; cursorEnabledRef.current = next; setCursorEnabled(next); onEvent(next ? "تم تفعيل تحريك مؤشر Windows بالسبابة. أبقِ يدك أمام الكاميرا." : "تم إيقاف تحريك المؤشر."); }}>{cursorEnabled ? "إيقاف تحكم الماوس" : "تحكم الماوس باليد"}</button>}<button type="button" className="vision-stop" onClick={stopCamera}><CameraOff size={15} />إيقاف</button></>}
     </div>
     <div className="vision-privacy"><ShieldCheck size={13} /> لا يتم حفظ أو رفع بث الكاميرا. تحتاج نماذج الرؤية إلى الإنترنت عند أول تشغيل.</div>
   </section>;
