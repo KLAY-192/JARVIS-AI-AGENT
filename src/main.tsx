@@ -3,7 +3,7 @@ import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./styles.css";
 
-if ("serviceWorker" in navigator && import.meta.env.PROD) {
+if (!window.jarvis?.isDesktop && "serviceWorker" in navigator && import.meta.env.PROD) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("/sw.js").catch(error => console.error("JARVIS offline setup failed:", error));
   });
