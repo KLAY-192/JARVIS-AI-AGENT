@@ -49,6 +49,10 @@ ipcMain.handle("jarvis:move-cursor", async (_event, point) => {
 });
 
 ipcMain.handle("jarvis:open-app", async (_event, appName) => {
+  if (appName === "browser") {
+    await shell.openExternal("https://www.google.com");
+    return { ok: true, message: "تم فتح المتصفح الافتراضي." };
+  }
   if (appName === "settings") {
     await shell.openExternal("ms-settings:");
     return { ok: true, message: "تم فتح إعدادات Windows." };
