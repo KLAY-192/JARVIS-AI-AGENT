@@ -14,7 +14,7 @@ load_dotenv(ROOT / ".env")
 app = FastAPI(title="J.A.R.V.I.S AI", version="0.3.0")
 app.add_middleware(
     CORSMiddleware,
-    allow_origin_regex=r"^https://[a-zA-Z0-9.-]+\\.ts\\.net$",
+    allow_origin_regex=r"^https://[a-zA-Z0-9.-]+\.ts\.net$",
     allow_origins=[
         "http://localhost:5173",
         "http://127.0.0.1:5173",
