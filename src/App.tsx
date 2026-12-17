@@ -6,7 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 type Message = { role: "assistant" | "user"; text: string };
 type VoiceState = "idle" | "listening" | "thinking";
 type LaunchTarget = "notepad" | "calculator" | "explorer" | "settings" | "browser";
-const API_BASE = (import.meta.env.VITE_JARVIS_API_URL || "http://127.0.0.1:8765").replace(/\\/$/, "");
+const API_BASE = import.meta.env.VITE_JARVIS_API_URL || "http://127.0.0.1:8765";
 
 export default function App() {
   const [draft, setDraft] = useState("");
