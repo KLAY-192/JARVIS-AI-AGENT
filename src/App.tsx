@@ -108,8 +108,9 @@ export default function App() {
         <button className="server-config" type="button" title="إعداد اتصال اللابتوب" aria-label="إعداد اتصال اللابتوب" onClick={() => {
           const value = window.prompt("عنوان خادم JARVIS (محلي أو Tailscale):", apiBase);
           if (value === null) return;
-          const normalized = value.trim().replace(/\\/+$/, "");
-          if (!/^https?:\\/\\//i.test(normalized)) {
+          let normalized = value.trim();
+          while (normalized.endsWith("/")) normalized = normalized.slice(0, -1);
+          if (!(normalized.startsWith("https://") || normalized.startsWith("http://"))) {
             setMessages(current => [...current, { role: "assistant", text: "عنوان الخادم يجب أن يبدأ بـ http:// أو https://." }]);
             return;
           }
