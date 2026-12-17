@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - "src/**"
+      - "backend/**"
+      - "START-JARVIS-BACKEND.bat"
       - "electron.cjs"
       - "preload.cjs"
       - "package.json"
