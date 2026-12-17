@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowUp, AudioLines, Mic, Plus, Sparkles, Volume2, Check, X } from "lucide-react";
+import { ArrowUp, AudioLines, Mic, Plus, Sparkles, Volume2, Check, X, Settings } from "lucide-react";
 import VisionControl from "./VisionControl";
 import { AnimatePresence, motion } from "framer-motion";
 
 type Message = { role: "assistant" | "user"; text: string };
 type VoiceState = "idle" | "listening" | "thinking";
 type LaunchTarget = "notepad" | "calculator" | "explorer" | "settings" | "browser";
-const API_BASE = import.meta.env.VITE_JARVIS_API_URL || "http://127.0.0.1:8765";
+const DEFAULT_API_BASE = import.meta.env.VITE_JARVIS_API_URL || "http://127.0.0.1:8765";
 
 export default function App() {
   const [draft, setDraft] = useState("");
+  const [apiBase, setApiBase] = useState(() => localStorage.getItem("jarvis_api_base") || DEFAULT_API_BASE);
   const [messages, setMessages] = useState<Message[]>([
     { role: "assistant", text: "مرحباً. أنا J.A.R.V.I.S. جاهز لتنفيذ أوامرك." }
   ]);
@@ -46,7 +47,7 @@ export default function App() {
     }
     setVoiceState("thinking");
     try {
-      const response = await fetch(`${API_BASE}/api/chat`, {
+      const response = await fetch(`${apiBase}/api/chat`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -103,7 +104,21 @@ export default function App() {
   return <main className="shell">
     <header className="topbar">
       <a className="wordmark" href="#"><span className="brand-dot" />J.A.R.V.I.S</a>
-      <div className="system-status"><span className="status-light" /> SYSTEM READY</div>
+      <div className="top-actions">
+        <button className="server-config" type="button" title="إعداد اتصال اللابتوب" aria-label="إعداد اتصال اللابتوب" onClick={() => {
+          const value = window.prompt("عنوان خادم JARVIS (محلي أو Tailscale):", apiBase);
+          if (value === null) return;
+          const normalized = value.trim().replace(/\\/+$/, "");
+          if (!/^https?:\\/\\//i.test(normalized)) {
+            setMessages(current => [...current, { role: "assistant", text: "عنوان الخادم يجب أن يبدأ بـ http:// أو https://." }]);
+            return;
+          }
+          setApiBase(normalized);
+          localStorage.setItem("jarvis_api_base", normalized);
+          setMessages(current => [...current, { role: "assistant", text: "تم حفظ عنوان خادم JARVIS على هذا الجهاز." }]);
+        }}><Settings size={14} /></button>
+        <div className="system-status"><span className="status-light" /> SYSTEM READY</div>
+      </div>
     </header>
 
     <section className="workspace">
