@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 type Message = { role: "assistant" | "user"; text: string };
 type VoiceState = "idle" | "listening" | "thinking";
 type LaunchTarget = "notepad" | "calculator" | "explorer" | "settings" | "browser";
+const API_BASE = (import.meta.env.VITE_JARVIS_API_URL || "http://127.0.0.1:8765").replace(/\\/$/, "");
 
 export default function App() {
   const [draft, setDraft] = useState("");
@@ -31,10 +32,11 @@ export default function App() {
 
   useEffect(() => () => recognition.current?.stop(), []);
 
-  const send = () => {
+  const send = async () => {
     const value = draft.trim();
-    if (!value) return;
-    setMessages(current => [...current, { role: "user", text: value }]);
+    if (!value || voiceState === "thinking") return;
+    const nextMessages = [...messages, { role: "user" as const, text: value }];
+    setMessages(nextMessages);
     setDraft("");
     const target = findLaunchTarget(value);
     if (target) {
@@ -42,7 +44,27 @@ export default function App() {
       setMessages(current => [...current, { role: "assistant", text: `هل تريد فتح ${appLabels[target]}؟ أكّد العملية من الزر.` }]);
       return;
     }
-    setMessages(current => [...current, { role: "assistant", text: "أستطيع حالياً تنفيذ أوامر Windows المحددة وفتح البرامج بعد تأكيدك. لم يتم ربط نموذج ذكاء اصطناعي بعد، لذلك لن أدّعي فهم أوامر غير مدعومة." }]);
+    setVoiceState("thinking");
+    try {
+      const response = await fetch(`${API_BASE}/api/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          messages: nextMessages.map(message => ({
+            role: message.role,
+            content: message.text
+          }))
+        })
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "تعذر الحصول على رد من JARVIS.");
+      setMessages(current => [...current, { role: "assistant", text: data.reply }]);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "تعذر الاتصال بخادم JARVIS.";
+      setMessages(current => [...current, { role: "assistant", text: `مشكلة اتصال: ${message} تأكد من تشغيل START-JARVIS-BACKEND.bat.` }]);
+    } finally {
+      setVoiceState("idle");
+    }
   };
 
   const handleVoiceText = (transcript: string) => {
@@ -118,7 +140,7 @@ export default function App() {
           <button className="icon-button add-button" type="button" aria-label="إضافة"><Plus size={18} /></button>
           <input value={draft} onChange={event => setDraft(event.target.value)} placeholder="اكتب أمراً إلى JARVIS..." aria-label="اكتب رسالتك" />
           <button className={`icon-button mic-button ${voiceState === "listening" ? "active" : ""}`} type="button" onClick={toggleVoice} aria-label="التحدث"><Mic size={18} /></button>
-          <button className="send-button" type="submit" disabled={!draft.trim()} aria-label="إرسال"><ArrowUp size={18} /></button>
+          <button className="send-button" type="submit" disabled={!draft.trim() || voiceState === "thinking"} aria-label="إرسال"><ArrowUp size={18} /></button>
         </form>
         {pendingLaunch && <div className="launch-confirm"><span>تأكيد فتح {appLabels[pendingLaunch]}؟</span><button type="button" onClick={async () => { const target = pendingLaunch; setPendingLaunch(null); const result = await window.jarvis?.openApp(target); setMessages(current => [...current, { role: "assistant", text: result?.message || "ميزة فتح البرامج متاحة في نسخة Windows فقط." }]); }}><Check size={14} /> تأكيد</button><button type="button" className="cancel-launch" onClick={() => setPendingLaunch(null)}><X size={14} /> إلغاء</button></div>}
         <div className="composer-foot"><span><Volume2 size={12} /> الصوت متاح حسب دعم المتصفح</span><span><AudioLines size={12} /> J.A.R.V.I.S AI</span></div>
